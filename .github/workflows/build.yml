@@ -48,3 +48,20 @@ jobs:
           name: kivy-launcher-apk
           path: bin/*.apk
           
+      - name: Pre-install stable Android SDK build-tools
+        run: |
+          mkdir -p ~/.buildozer/android/platform
+          if [ ! -d ~/.buildozer/android/platform/android-sdk/build-tools/35.0.0 ]; then
+            wget -q https://google.com -O /tmp/cmdline-tools.zip
+            unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline
+            mkdir -p ~/.buildozer/android/platform/android-sdk/cmdline-tools
+            rm -rf ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest
+            mv /tmp/cmdline/cmdline-tools ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest
+            yes | ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager \
+              --sdk_root=$HOME/.buildozer/android/platform/android-sdk \
+              "platform-tools" "platforms;android-34" "build-tools;35.0.0"
+          fi
+
+      - name: Build APK with Buildozer
+        run: buildozer -v android debug
+        
