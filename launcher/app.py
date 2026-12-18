@@ -31,7 +31,7 @@ class Launcher(App):
             from jnius import autoclass
             request_permissions([
                 Permission.READ_EXTERNAL_STORAGE,
-                Permission.WRITE_EXTERNAL_STORAGE,
+                Permission.WRITE_EXTERNAL_STORAGE
             ])
             VERSION = autoclass('android.os.Build$VERSION')
             Environment = autoclass('android.os.Environment')
