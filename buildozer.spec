@@ -39,7 +39,7 @@ android.permissions = INTERNET,READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE,MANA
 android.api = 34
 
 # (int) Minimum API your APK / AAB will support.
-android.minapi = 24
+android.minapi = 26
 
 # (str) Android NDK version to use (25b avoids r28c C-compilation issues)
 android.ndk = 25b
