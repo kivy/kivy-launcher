@@ -20,7 +20,7 @@ version = 2.0.0
 
 # (list) Application requirements
 # Pinned to match GitHub Actions Python 3.12 and include Kivy + Android APIs
-requirements = python3==3.12.8,hostpython3==3.12.8,kivy,android
+requirements = python3,kivy,android
 
 # (str) Supported orientation (one of landscape, sensorLandscape, portrait, sensorPortrait or all)
 orientation = all
