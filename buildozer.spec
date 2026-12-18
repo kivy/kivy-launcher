@@ -83,7 +83,8 @@ fullscreen = 0
 # darkgray, grey, lightgrey, darkgrey, aqua, fuchsia, lime, maroon, navy,
 # olive, purple, silver, teal.
 #android.presplash_color = #FFFFFF
-
+android.api = 34
+android.minapi = 24
 # (int) Android API to use
 # android.api = 30
 
@@ -304,3 +305,8 @@ warn_on_root = 0
 #    Then, invoke the command line with the "demo" profile:
 #
 #buildozer --profile demo android debug
+# Pin a stable Android build-tools version so sdkmanager skips rc/preview tags
+android.build_tools_version = 35.0.0
+
+# Automatically accept SDK licenses without needing `yes |`
+android.accept_sdk_license = True
