@@ -36,7 +36,11 @@ version = 0.1
 
 # (list) Application requirements
 # comma seperated e.g. requirements = sqlite3,kivy
-requirements = kivy, android
+# Explicitly include python3 alongside kivy and android
+requirements = python3,kivy,android
+
+# Build for modern 64-bit ARM phones (drop 32-bit armeabi-v7a)
+android.archs = arm64-v8a
 
 # (str) Custom source folders for requirements
 # Sets custom source for any requirements with recipes
@@ -177,7 +181,7 @@ android.manifest.launch_mode = standard
 #android.copy_libs = 1
 
 # (str) The Android arch to build for, choices: armeabi-v7a, arm64-v8a, x86
-android.archs = armeabi-v7a,arm64-v8a
+#android.archs = armeabi-v7a,arm64-v8a
 
 android.accept_sdk_license = True
 
@@ -308,5 +312,3 @@ warn_on_root = 0
 # Pin a stable Android build-tools version so sdkmanager skips rc/preview tags
 android.build_tools_version = 35.0.0
 
-# Automatically accept SDK licenses without needing `yes |`
-android.accept_sdk_license = True
