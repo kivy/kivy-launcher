@@ -67,7 +67,10 @@ class Launcher(App):
         self.root = Builder.load_file("launcher/app.kv")
         self.safe_refresh_entries()
         return self.root
-
+    def on_pause(self):
+        # Keep Kivy alive while the Android Settings permission screen is open
+        return True
+        
     def on_resume(self):
         # Automatically rescan /sdcard/kivy after returning from Android Settings
         Clock.schedule_once(lambda dt: self.safe_refresh_entries(), 0.2)
