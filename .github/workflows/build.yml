@@ -29,25 +29,22 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: buildozer-global-v5-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-global-v6-${{ hashFiles('buildozer.spec') }}
           restore-keys: |
-            buildozer-global-v5-
+            buildozer-global-v6-
 
       - name: Pre-install stable Android SDK build-tools
         run: |
           SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
-          mkdir -p "$SDK_DIR/cmdline-tools"
+          mkdir -p "$SDK_DIR"
+          SDKMANAGER=$(find /usr/local/lib/android/sdk -name "sdkmanager" -type f | head -n 1)
           if [ ! -f "$SDK_DIR/build-tools/35.0.0/aidl" ]; then
-            curl -fL "https://google.com" -o /tmp/cmdline-tools.zip
-            rm -rf /tmp/cmdline "$SDK_DIR/cmdline-tools/latest"
-            unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline
-            mv /tmp/cmdline/cmdline-tools "$SDK_DIR/cmdline-tools/latest"
-            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses > /dev/null
-            "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" \
+            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null
+            "$SDKMANAGER" --sdk_root="$SDK_DIR" \
               "platform-tools" "platforms;android-34" "build-tools;35.0.0"
           fi
           rm -rf "$SDK_DIR/tools"
-          ln -s "$SDK_DIR/cmdline-tools/latest" "$SDK_DIR/tools"
+          ln -s "$(dirname "$(dirname "$SDKMANAGER")")" "$SDK_DIR/tools"
           ls -la "$SDK_DIR/tools/bin/sdkmanager" "$SDK_DIR/build-tools/35.0.0/aidl"
 
       - name: Install Buildozer and Cython
