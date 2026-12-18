@@ -26,8 +26,6 @@ jobs:
             zlib1g-dev libncurses-dev libtinfo6 cmake libffi-dev libssl-dev
           echo "JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64" >> $GITHUB_ENV
           echo "/usr/lib/jvm/temurin-17-jdk-amd64/bin" >> $GITHUB_PATH
-          
-
 
       - name: Cache Buildozer global directory
         uses: actions/cache@v4
@@ -65,4 +63,3 @@ jobs:
         with:
           name: kivy-launcher-apk
           path: bin/*.apk
-          
