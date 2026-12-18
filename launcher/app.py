@@ -158,7 +158,7 @@ class Launcher(App):
             "entrypoint": main_py,
             "logo": logo_path,
         }
-
+"""
     def start_activity(self, entrypoint, orientation="portrait"):
         if platform == "android":
             self.start_android_activity(entrypoint, orientation)
@@ -177,6 +177,23 @@ class Launcher(App):
         intent.putExtra(String("entrypoint"), String(entrypoint))
         intent.putExtra(String("orientation"), String(orientation))
         activity.startActivity(intent)
+
+    def start_desktop_activity(self, entrypoint):
+        env = os.environ.copy()
+        env["KIVYLAUNCHER_ENTRYPOINT"] = entrypoint
+        Popen([sys.executable, entrypoint], cwd=os.path.dirname(entrypoint), env=env)
+"""
+    selected_entrypoint = None
+
+    def start_activity(self, entrypoint, orientation="portrait"):
+        if platform == "android":
+            self.start_android_activity(entrypoint, orientation)
+        else:
+            self.start_desktop_activity(entrypoint)
+
+    def start_android_activity(self, entrypoint, orientation):
+        Launcher.selected_entrypoint = entrypoint
+        self.stop()
 
     def start_desktop_activity(self, entrypoint):
         env = os.environ.copy()
