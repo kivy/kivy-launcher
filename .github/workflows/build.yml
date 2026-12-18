@@ -29,17 +29,16 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: buildozer-global-v3-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-global-v4-${{ hashFiles('buildozer.spec') }}
           restore-keys: |
-            buildozer-global-v3-
+            buildozer-global-v4-
 
       - name: Pre-install stable Android SDK build-tools
         run: |
           SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK_DIR/cmdline-tools"
           if [ ! -f "$SDK_DIR/build-tools/35.0.0/aidl" ]; then
-            CMD_URL=$(curl -fsSL https://android.com | grep -oE 'https://dl\.google\.com/android/repository/commandlinetools-linux-[0-9]+_latest\.zip' | head -n 1)
-            curl -fL "$CMD_URL" -o /tmp/cmdline-tools.zip
+            curl -fL "https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip" -o /tmp/cmdline-tools.zip
             rm -rf /tmp/cmdline "$SDK_DIR/cmdline-tools/latest"
             unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline
             mv /tmp/cmdline/cmdline-tools "$SDK_DIR/cmdline-tools/latest"
