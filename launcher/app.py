@@ -22,27 +22,36 @@ class Launcher(App):
         print(log)
         self.logs.append(f"{datetime.now().strftime('%X.%f')}: {log}")
 
-    def build(self):
+        def build(self):
         self.log('start of log')
-
         if KIVYLAUNCHER_PATHS:
             self.paths.extend(KIVYLAUNCHER_PATHS.split(","))
-
         if platform == 'android':
+            from android.permissions import request_permissions, Permission
             from jnius import autoclass
+            request_permissions([
+                Permission.READ_EXTERNAL_STORAGE,
+                Permission.WRITE_EXTERNAL_STORAGE,
+            ])
+            VERSION = autoclass('android.os.Build$VERSION')
             Environment = autoclass('android.os.Environment')
-            sdcard_path = Environment.getExternalStorageDirectory()\
-                .getAbsolutePath()
+            if VERSION.SDK_INT >= 30 and not Environment.isExternalStorageManager():
+                Intent = autoclass('android.content.Intent')
+                Settings = autoclass('android.provider.Settings')
+                Uri = autoclass('android.net.Uri')
+                PythonActivity = autoclass('org.kivy.android.PythonActivity')
+                intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
+                intent.setData(Uri.parse("package:" + PythonActivity.mActivity.getPackageName()))
+                PythonActivity.mActivity.startActivity(intent)
+            sdcard_path = Environment.getExternalStorageDirectory().getAbsolutePath()
             self.paths = [sdcard_path + "/kivy"]
         else:
             self.paths = [os.path.expanduser("~/kivy")]
-
         self.root = Builder.load_file("launcher/app.kv")
-        self.refresh_entries()
-
-        if platform == 'android':
-            from android.permissions import request_permissions, Permission
-            request_permissions([Permission.READ_EXTERNAL_STORAGE])
+        try:
+            self.refresh_entries()
+        except Exception as e:
+            self.log(f'Error scanning entries: {e}')     
 
     def refresh_entries(self):
         data = []
