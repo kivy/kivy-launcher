@@ -1,0 +1,64 @@
+name: Build Kivy Launcher APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            git zip unzip openjdk-17-jdk autoconf automake libtool libltdl-dev pkg-config \
+            zlib1g-dev libncurses-dev libtinfo6 cmake libffi-dev libssl-dev
+          echo "JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64" >> $GITHUB_ENV
+          echo "/usr/lib/jvm/temurin-17-jdk-amd64/bin" >> $GITHUB_PATH
+          echo "Hello world?"
+
+      - name: Cache Buildozer global directory
+        uses: actions/cache@v4
+        with:
+          path: ~/.buildozer
+          key: buildozer-global-v6-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            buildozer-global-v6-
+
+      - name: Pre-install stable Android SDK build-tools
+        run: |
+          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK_DIR"
+          SDKMANAGER=$(find /usr/local/lib/android/sdk -name "sdkmanager" -type f | head -n 1)
+          if [ ! -f "$SDK_DIR/build-tools/35.0.0/aidl" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null
+            "$SDKMANAGER" --sdk_root="$SDK_DIR" \
+              "platform-tools" "platforms;android-34" "build-tools;35.0.0"
+          fi
+          rm -rf "$SDK_DIR/tools"
+          ln -s "$(dirname "$(dirname "$SDKMANAGER")")" "$SDK_DIR/tools"
+          ls -la "$SDK_DIR/tools/bin/sdkmanager" "$SDK_DIR/build-tools/35.0.0/aidl"
+
+      - name: Install Buildozer and Cython
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          pip install buildozer "cython<3.0"
+
+      - name: Build APK with Buildozer
+        run: |
+          buildozer -v android debug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kivy-launcher-apk
+          path: bin/*.apk
